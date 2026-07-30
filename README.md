@@ -74,6 +74,33 @@ java -jar ./target/quarkus-app/quarkus-run.jar
     Or measure total native memory consumption...
 
 
+## Running against a local Postgres instead of Docker
+
+If you don't have Docker available, a `local` config profile is provided in
+`src/main/resources/application-local.properties` that points at a Postgres instance
+running directly on your machine instead of using Dev Services.
+
+1. Create a `.env` file in the project root (same directory as `pom.xml`) with your
+   local Postgres credentials:
+   ```
+   DB_USERNAME=<your-postgres-username>
+   DB_PASSWORD=<your-postgres-password>
+   ```
+   This file is gitignored and never committed. Adjust the `quarkus.datasource.jdbc.url`
+   in `application-local.properties` too if your database isn't reachable at
+   `localhost:5432` or isn't named `taskdb`.
+2. Activate the profile when running:
+   ```sh
+   # dev mode
+   ./mvnw quarkus:dev -Dquarkus.profile=local
+
+   # tests (@QuarkusTest reads a different property than dev mode)
+   ./mvnw test -Dquarkus.test.profile=local
+   ```
+
+This does not change the default behavior described above — without `-Dquarkus.profile=local`
+/ `-Dquarkus.test.profile=local`, the project still uses Docker-based Dev Services as usual.
+
 ## See the demo in your browser
 
 Navigate to:
